@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Study Assistant - Multi-Agent Academic Diagnostic System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Marked.js for Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top App Bar -->
+        <header class="app-header">
+            <div class="header-left">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div class="header-titles">
+                    <h1>AI Study Assistant</h1>
+                    <p class="subtitle">Multi-Agent Academic Intelligence Platform • CrewAI & Pinecone</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="system-status-pills">
+                    <div id="ollama-status" class="status-pill checking" title="Checking Ollama LLM...">
+                        <span class="status-dot"></span>
+                        <span class="status-text"><i class="fa-solid fa-microchip"></i> Ollama: Checking...</span>
+                    </div>
+                    <div id="pinecone-status" class="status-pill checking" title="Checking Pinecone Vector DB...">
+                        <span class="status-dot"></span>
+                        <span class="status-text"><i class="fa-solid fa-database"></i> Pinecone: Checking...</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard 2-Column Grid -->
+        <main class="main-content">
+            <!-- Left Column: Submit New Study Inquiry & PDF Management -->
+            <div class="column-left">
+                <!-- Submit New Study Request Card (Pixel-matched with Reference Image) -->
+                <div class="card main-form-card">
+                    <!-- Title & Subtitle -->
+                    <div class="card-header-block">
+                        <div class="card-main-title">
+                            <i class="fa-solid fa-layer-group title-icon"></i>
+                            <h2>Submit Study Request</h2>
+                        </div>
+                        <p class="card-description">
+                            Describe your academic question to launch the AI Multi-Agent Study Team.
+                        </p>
+                    </div>
+
+                    <!-- Quick Demo Scenarios (1-Click Fill) -->
+                    <div class="scenarios-box">
+                        <div class="scenarios-title">
+                            <i class="fa-solid fa-bolt-lightning"></i> QUICK DEMO SCENARIOS (1-CLICK FILL)
+                        </div>
+                        <div class="scenarios-grid">
+                            <button type="button" class="scenario-pill" data-question="What is Python and who created it? Explain its key paradigms.">
+                                <i class="fa-solid fa-globe"></i> Python Basics
+                            </button>
+                            <button type="button" class="scenario-pill" data-question="What is supervised learning and what are common algorithms?">
+                                <i class="fa-solid fa-chart-simple"></i> Supervised Learning
+                            </button>
+                            <button type="button" class="scenario-pill" data-question="How does unsupervised learning differ from supervised learning?">
+                                <i class="fa-solid fa-key"></i> Unsupervised Learning
+                            </button>
+                            <button type="button" class="scenario-pill" data-question="Explain dynamic typing and memory management in Python.">
+                                <i class="fa-solid fa-bolt"></i> Dynamic Typing
+                            </button>
+                            <button type="button" class="scenario-pill alert-pill" data-question="What is the capital of France?">
+                                <i class="fa-solid fa-asterisk"></i> Out-of-Scope Query (France)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Student & Profile Metadata (Matching Form Fields) -->
+                    <div class="form-row-2col">
+                        <div class="input-field-group">
+                            <label><i class="fa-solid fa-user"></i> Select Student / Course</label>
+                            <select id="student-select" class="form-control-select">
+                                <option value="STU001">STU001 - Alex Chen (MCA II)</option>
+                                <option value="STU002">STU002 - Priya Sharma (MCA II)</option>
+                                <option value="STU003">STU003 - Rahul Verma (MCA I)</option>
+                            </select>
+                        </div>
+                        <div class="input-field-group">
+                            <label><i class="fa-solid fa-id-card"></i> Student ID</label>
+                            <input type="text" id="student-id-display" class="form-control-input" value="STU001" readonly>
+                        </div>
+                    </div>
+
+                    <!-- Student & System Info Card (Matching 2x2 Dark Box in Reference) -->
+                    <div class="info-card-box">
+                        <div class="info-cell">
+                            <span class="info-label">Name:</span>
+                            <span class="info-val" id="profile-name">Alex Chen</span>
+                        </div>
+                        <div class="info-cell">
+                            <span class="info-label">Department:</span>
+                            <span class="info-val">MCA Academic Project</span>
+                        </div>
+                        <div class="info-cell">
+                            <span class="info-label">Knowledge Base:</span>
+                            <span class="info-val">Pinecone (study-assistant)</span>
+                        </div>
+                        <div class="info-cell">
+                            <span class="info-label">Local LLM:</span>
+                            <span class="info-val">Ollama (Llama 3.2)</span>
+                        </div>
+                    </div>
+
+                    <!-- Question Input Area -->
+                    <form id="qa-form">
+                        <div class="input-field-group">
+                            <label for="question-input">
+                                <i class="fa-solid fa-circle-question"></i> Describe Your Study Question
+                            </label>
+                            <textarea 
+                                id="question-input" 
+                                class="form-control-textarea" 
+                                placeholder="e.g., What is Python and who created it? Explain supervised learning with common algorithms..."
+                                rows="3"
+                                required
+                            ></textarea>
+                        </div>
+
+                        <div class="form-submit-row">
+                            <button type="submit" id="ask-btn" class="btn btn-launch">
+                                <i class="fa-solid fa-paper-plane"></i> Launch Multi-Agent Team
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- PDF Study Material Upload & Document Management Card -->
+                <div class="card pdf-upload-card">
+                    <div class="card-header-block">
+                        <div class="card-main-title">
+                            <i class="fa-solid fa-file-pdf title-icon-red"></i>
+                            <h2>Upload Study Material (PDF)</h2>
+                        </div>
+                        <p class="card-description">
+                            Upload course notes to chunk, embed locally, and index in Pinecone.
+                        </p>
+                    </div>
+
+                    <!-- Drag & Drop Zone -->
+                    <div class="drop-zone" id="drop-zone">
+                        <i class="fa-solid fa-cloud-arrow-up drop-cloud-icon"></i>
+                        <p class="drop-primary">Drag & drop your study PDF here</p>
+                        <p class="drop-secondary">or click to browse from computer</p>
+                        <input type="file" id="file-input" accept=".pdf" style="display: none;">
+                        <button class="btn btn-browse" id="browse-btn" type="button">
+                            <i class="fa-solid fa-folder-open"></i> Choose PDF File
+                        </button>
+                    </div>
+
+                    <!-- Upload Progress Bar -->
+                    <div id="upload-progress" class="upload-progress-box" style="display: none;">
+                        <div class="progress-labels">
+                            <span id="upload-filename">document.pdf</span>
+                            <span id="upload-percent">0%</span>
+                        </div>
+                        <div class="progress-track">
+                            <div id="progress-bar-fill" class="progress-fill" style="width: 0%;"></div>
+                        </div>
+                        <p id="upload-status-text" class="progress-status-msg">Extracting pages & indexing vectors...</p>
+                    </div>
+
+                    <!-- Uploaded Documents Table/List -->
+                    <div class="indexed-docs-container">
+                        <div class="indexed-header">
+                            <h3><i class="fa-solid fa-database"></i> Indexed Study Materials</h3>
+                            <span id="doc-count-badge" class="doc-badge">0 Files</span>
+                        </div>
+                        <div id="doc-list" class="doc-items-list">
+                            <div class="empty-docs-placeholder" id="empty-docs">
+                                <i class="fa-regular fa-folder-open"></i>
+                                <p>No study materials uploaded yet.</p>
+                                <span>Upload a PDF to store embeddings in Pinecone.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Multi-Agent Processing Pipeline (Exact Match to Reference) -->
+            <div class="column-right">
+                <!-- Multi-Agent Processing Pipeline Card -->
+                <div class="card pipeline-card">
+                    <div class="pipeline-top-header">
+                        <div class="pipeline-title">
+                            <i class="fa-solid fa-microchip pipeline-icon"></i>
+                            <h2>Multi-Agent Processing Pipeline</h2>
+                        </div>
+                        <div id="pipeline-status-badge" class="pipeline-ready-badge">Ready</div>
+                    </div>
+
+                    <div class="agents-vertical-timeline">
+                        <!-- 1. Research Agent (Matches Agent 1 layout) -->
+                        <div class="agent-timeline-item" id="agent-row-research">
+                            <div class="agent-avatar-column">
+                                <div class="agent-avatar-circle">
+                                    <i class="fa-solid fa-user"></i>
+                                </div>
+                                <div class="agent-vertical-line"></div>
+                            </div>
+                            <div class="agent-content-column">
+                                <div class="agent-title-row">
+                                    <div class="agent-name-role">
+                                        <span class="agent-bold-name">1. Research Agent</span>
+                                        <span class="agent-subrole-tag">Knowledge Base Specialist</span>
+                                    </div>
+                                    <span class="agent-state-pill idle" id="badge-research">Idle</span>
+                                </div>
+                                <p class="agent-task-description">
+                                    Searches Pinecone vector database and retrieves top-k relevant study chunks with page metadata.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- 2. Analysis Agent (Matches Agent 2 layout) -->
+                        <div class="agent-timeline-item" id="agent-row-analysis">
+                            <div class="agent-avatar-column">
+                                <div class="agent-avatar-circle">
+                                    <i class="fa-solid fa-wrench"></i>
+                                </div>
+                                <div class="agent-vertical-line"></div>
+                            </div>
+                            <div class="agent-content-column">
+                                <div class="agent-title-row">
+                                    <div class="agent-name-role">
+                                        <span class="agent-bold-name">2. Analysis Agent</span>
+                                        <span class="agent-subrole-tag">Study Material Analyst</span>
+                                    </div>
+                                    <span class="agent-state-pill idle" id="badge-analysis">Idle</span>
+                                </div>
+                                <p class="agent-task-description">
+                                    Analyzes retrieved study excerpts and synthesizes a structured academic answer.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- 3. Review Agent (Matches Agent 3 layout) -->
+                        <div class="agent-timeline-item" id="agent-row-review">
+                            <div class="agent-avatar-column">
+                                <div class="agent-avatar-circle">
+                                    <i class="fa-solid fa-book-open"></i>
+                                </div>
+                            </div>
+                            <div class="agent-content-column">
+                                <div class="agent-title-row">
+                                    <div class="agent-name-role">
+                                        <span class="agent-bold-name">3. Review Agent</span>
+                                        <span class="agent-subrole-tag">Answer & Citation Reviewer</span>
+                                    </div>
+                                    <span class="agent-state-pill idle" id="badge-review">Idle</span>
+                                </div>
+                                <p class="agent-task-description">
+                                    Cross-checks answer against original excerpts, eliminates unsupported claims, and enforces Answer Rules.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Answer & Verified Citations Section (Appears after Launch) -->
+                <div id="answer-section" class="results-container" style="display: none;">
+                    <!-- Review Status Banner -->
+                    <div id="review-status-banner" class="status-banner banner-approved">
+                        <div class="banner-content-left">
+                            <i id="banner-icon" class="fa-solid fa-circle-check"></i>
+                            <div>
+                                <h3 id="banner-title">Review Status: Verified & Approved</h3>
+                                <p id="banner-summary">Answer is fully supported by the retrieved study materials.</p>
+                            </div>
+                        </div>
+                        <span id="banner-badge" class="banner-badge-tag approved">APPROVED</span>
+                    </div>
+
+                    <!-- Final Answer Card -->
+                    <div class="card result-card">
+                        <div class="result-card-header">
+                            <h2><i class="fa-solid fa-comment-dots"></i> Final Answer</h2>
+                            <button id="copy-answer-btn" class="btn btn-copy" title="Copy answer to clipboard">
+                                <i class="fa-regular fa-copy"></i> Copy Answer
+                            </button>
+                        </div>
+                        <div id="answer-text" class="markdown-body">
+                            <!-- Answer text rendered here -->
+                        </div>
+                    </div>
+
+                    <!-- Source Citations Card -->
+                    <div class="card result-card">
+                        <div class="result-card-header">
+                            <h2><i class="fa-solid fa-quote-left"></i> Verified Sources & Citations</h2>
+                            <span id="sources-count" class="doc-badge">0 Citations</span>
+                        </div>
+                        <div id="sources-container" class="sources-list">
+                            <!-- Citations rendered here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Default Welcome & Overview Placeholder -->
+                <div id="welcome-view" class="card overview-card">
+                    <div class="overview-icon">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                    <h2>AI Multi-Agent Academic Diagnostic System</h2>
+                    <p>Powered by <strong>CrewAI</strong>, <strong>Pinecone</strong>, and local <strong>Ollama LLM</strong>.</p>
+                    
+                    <div class="overview-steps-grid">
+                        <div class="overview-step">
+                            <div class="step-num">1</div>
+                            <h4>Upload Study Material</h4>
+                            <p>Upload lecture notes or textbook chapters in PDF format.</p>
+                        </div>
+                        <div class="overview-step">
+                            <div class="step-num">2</div>
+                            <h4>Vector Search</h4>
+                            <p>Page-indexed chunks embedded locally and searched in Pinecone.</p>
+                        </div>
+                        <div class="overview-step">
+                            <div class="step-num">3</div>
+                            <h4>3-Agent Verification</h4>
+                            <p>Research, Analysis, and Review agents ensure strictly grounded answers.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>MCA Academic Project • Assignment 4: AI Study Assistant Using CrewAI & Pinecone</p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
